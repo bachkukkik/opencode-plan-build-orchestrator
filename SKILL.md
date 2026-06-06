@@ -6,10 +6,10 @@ compatibility: |
   Required: a harness with read+write+execute tools (Claude Code, Hermes, opencode, Codex, etc.).
   Optional companion skills (soft deps -- fallback inline if missing):
     - karpathy-guidelines       (recommended: shapes plan output)
-    - coding-agents-docs-guideline (phase 3 docs sync)
-    - graphify                  (phase 4 knowledge graph regen)
-    - yeet                      (phase 5 commit + PR)
-    - gh-address-comments       (phase 6 issue triage)
+    - coding-agents-docs-guideline (phase 2 docs sync)
+    - graphify                  (phase 3 knowledge graph regen)
+    - yeet                      (phase 4 commit + PR)
+    - gh-address-comments       (phase 5 issue triage)
   Optional CLI: opencode-ai >= 1.16 for delegated execution mode.
 metadata:
   author: bachkukkik
