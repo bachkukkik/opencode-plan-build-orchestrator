@@ -62,15 +62,22 @@ Deep dive on the lifecycle defined in [SKILL.md](../SKILL.md). Read this when yo
                                     |  (auto-chain)
                                     v
                           +-------------------+
-                          |  PLAN-3           |  Plan incremental graph update
-                          |  Graph Plan       |  [SKIP if no graphify-out/ or
+                          |  PLAN-3           |  Plan knowledge layer update
+                          |  Knowledge Layer  |  -> graphify regen scope (3a)
+                          |  Plan             |  -> llm-wiki ingest scope (3b)
+                          |                   |  [SKIP 3a if no graphify-out/
                           |                   |   no graphify skill]
+                          |                   |  [SKIP 3b if no wiki at WIKI_PATH
+                          |                   |   no llm-wiki skill]
                           +---------+---------+
                                     |  (auto-chain, no gate)
                                     v
                           +-------------------+
-                          |  BUILD-3          |  Run graphify regen pipeline
-                          |  Regen Graph      |
+                          |  BUILD-3          |  3a: run graphify regen
+                          |  Knowledge Layer  |      -> graphify-out/* regenerated
+                          |  Build            |  3b: llm-wiki ingest (if durable
+                          |                   |      insights from Phase 1)
+                          |                   |      -> wiki pages filed/updated
                           +---------+---------+
                                     |  (auto-chain)
                                     v
@@ -121,7 +128,9 @@ Deep dive on the lifecycle defined in [SKILL.md](../SKILL.md). Read this when yo
 | PLAN-2      | (skip)      | `docs/` missing OR empty                                  | Skip-to-next                                       |
 | BUILD-2     | PLAN-3      | Build summary emitted                                     | Auto-chain                                         |
 | PLAN-3      | BUILD-3     | (always when reached)                                     | Auto                                               |
-| PLAN-3      | (skip)      | `graphify-out/` missing OR no graphify skill              | Skip-to-next                                       |
+| PLAN-3      | (skip 3a)   | `graphify-out/` missing OR no graphify skill              | Skip sub-step 3a                                   |
+| PLAN-3      | (skip 3b)   | No wiki at `$WIKI_PATH` OR no llm-wiki skill OR no durable insights | Skip sub-step 3b                        |
+| PLAN-3      | (skip)      | Both 3a and 3b skipped                                    | Skip-to-next                                       |
 | BUILD-3     | PLAN-4      | Build summary emitted                                     | Auto-chain                                         |
 | PLAN-4      | BUILD-4     | No open question OR user answered commit-grouping        | Auto (SOFT gate)                                   |
 | PLAN-4      | (skip)      | Not in git repo OR no GH remote                           | Skip-to-next                                       |
@@ -267,7 +276,7 @@ If the harness compresses conversation context, the compression ideally happens 
 | "Issues analysis and fix plan"   | PLAN-1                         |
 | "Implementation round 1"         | BUILD-1                        |
 | "Issue fixes and docs analysis"  | BUILD-2 (or accumulated)       |
-| "Docs sync and graphify update"  | BUILD-3                        |
+| "Docs sync and knowledge layer update"  | BUILD-3                        |
 | "Commit and PR"                  | BUILD-4                        |
 | "Issue triage and close"         | BUILD-5                        |
 
@@ -300,8 +309,8 @@ Distilled from a real session that took a repo with 11 open GitHub issues from "
 | BUILD-1| ~58 min   | security-best-practices   | 21 files edited, 4 test-loop iterations, 70/70 tests green. 4 compressions during this phase. |
 | PLAN-2 | ~33 s     | karpathy + docs guideline | 7-doc gap matrix, surgical edit per doc                                                     |
 | BUILD-2| ~2.5 min  | (same)                    | 7 docs surgically edited                                                                    |
-| PLAN-3 | ~12 s     | graphify                  | Incremental update plan for graphify-out                                                    |
-| BUILD-3| ~4.5 min  | (same)                    | graph.html, graph.json, GRAPH_REPORT.md regenerated                                         |
+| PLAN-3 | ~12 s     | graphify, llm-wiki       | Knowledge layer plan: graphify regen scope + 2 wiki pages queued (auth decision, settlement glossary) |
+| BUILD-3| ~5 min    | (same)                    | graph.html/graph.json/GRAPH_REPORT.md regenerated; 2 wiki pages filed, 1 updated, index/log updated |
 | PLAN-4 | ~50 s     | yeet                      | 6-commit breakdown table. Two open questions (commit grouping, include graphify)            |
 | (gate) | ~5 s      | --                        | User: "yes all"                                                                             |
 | BUILD-4| ~2 min    | (same)                    | Branch + 6 commits + push + `gh pr create --draft` -> PR #24                                |
@@ -320,7 +329,7 @@ Distilled from a real session that took a repo with 11 open GitHub issues from "
 - 70/70 E2E tests green (up from 62/70)
 - 21 files modified across code, tests, docs, config
 - Branch + draft PR with 6 focused commits
-- Knowledge graph regenerated
+- Knowledge layer updated (graph regenerated + 2 wiki pages filed)
 
 ### 5.4 What made it work
 
@@ -328,7 +337,7 @@ Distilled from a real session that took a repo with 11 open GitHub issues from "
 - **SOFT gates** let phases 2-5 chain with minimal user input
 - **Internal build loops** handled 3 rounds of test failures without user intervention
 - **Compression** kept the workflow progressing through 4 context-window overflows
-- **Companion skills** (karpathy, yeet, graphify, docs guideline) standardized each phase's output
+- **Companion skills** (karpathy, yeet, graphify, llm-wiki, docs guideline) standardized each phase's output
 
 ---
 
