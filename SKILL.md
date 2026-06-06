@@ -6,14 +6,15 @@ compatibility: |
   Required: a harness with read+write+execute tools (Claude Code, Hermes, opencode, Codex, etc.).
   Optional companion skills (soft deps -- fallback inline if missing):
     - karpathy-guidelines       (recommended: shapes plan output)
-    - coding-agents-docs-guideline (phase 3 docs sync)
-    - graphify                  (phase 4 knowledge graph regen)
-    - yeet                      (phase 5 commit + PR)
-    - gh-address-comments       (phase 6 issue triage)
+    - coding-agents-docs-guideline (phase 2 docs sync)
+    - graphify                  (phase 3 knowledge graph regen -- structural layer)
+    - llm-wiki                  (phase 3 wiki ingest -- editorial layer; see references/knowledge-layer-workflow.md)
+    - yeet                      (phase 4 commit + PR)
+    - gh-address-comments       (phase 5 issue triage)
   Optional CLI: opencode-ai >= 1.16 for delegated execution mode.
 metadata:
   author: bachkukkik
-  version: "2.0.0"
+  version: "2.1.0"
   spec: https://agentskills.io/specification
   source: https://github.com/bachkukkik/opencode-plan-build-orchestrator
 ---
@@ -77,15 +78,22 @@ The workflow is a deterministic pipeline of **plan/build pairs**, one pair per l
                                   |  (auto-chain)
                                   v
                           +---------------+
-                 PHASE 3  |   PLAN-3      |  Knowledge graph update plan
-                          |   Graph Plan  |  (SKIP if no graphify-out/
+                 PHASE 3  |   PLAN-3      |  Knowledge layer update plan
+                          |   Knowledge   |  -> graphify regen scope (3a)
+                          |   Layer Plan  |  -> llm-wiki ingest scope (3b)
+                          |               |  (SKIP 3a if no graphify-out/
                           |               |   OR graphify skill missing)
+                          |               |  (SKIP 3b if no wiki at WIKI_PATH
+                          |               |   OR llm-wiki skill missing)
                           +-------+-------+
                                   |  (auto-chain)
                                   v
                           +---------------+
-                          |   BUILD-3     |  Run graph regen pipeline
-                          |   Regen Graph |
+                          |   BUILD-3     |  3a: run graphify regen
+                          |   Knowledge   |      -> graphify-out/* regenerated
+                          |   Layer Build |  3b: llm-wiki ingest (if durable
+                          |               |      insights from Phase 1)
+                          |               |      -> wiki pages filed/updated
                           +-------+-------+
                                   |  (auto-chain)
                                   v
@@ -125,7 +133,7 @@ The workflow is a deterministic pipeline of **plan/build pairs**, one pair per l
 | - | ------------------------------------------ | ---------------------------------------------- | -------------------------------- | ------------------------------------------ |
 | 1 | Root-cause matrix + assumptions + criteria | Code/test/config edits; verifications green    | karpathy-guidelines              | (never skip)                               |
 | 2 | Docs gap matrix with priority              | Surgical edits to existing docs                | coding-agents-docs-guideline     | no `docs/` directory                       |
-| 3 | Incremental graph update plan              | Regenerated `graphify-out/` artifacts          | graphify                         | no `graphify-out/` or no graphify skill    |
+| 3 | Knowledge layer update plan (graph + wiki) | Regenerated `graphify-out/` artifacts + filed/updated wiki pages for durable insights | graphify, llm-wiki | graph sub-step: no `graphify-out/` or no graphify skill. wiki sub-step: no wiki at `$WIKI_PATH`/`~/wiki` or no llm-wiki skill |
 | 4 | Commit breakdown (N focused commits)       | Branch + N commits + push + draft PR           | yeet                             | no git repo / no GitHub remote             |
 | 5 | Triage table (close/comment/leave)         | `gh issue close` x N, `gh issue comment` x M   | gh-address-comments              | `gh issue list --state open` returns empty |
 
@@ -235,7 +243,8 @@ Each phase has a recommended companion skill. The orchestrator loads the named s
 | 1     | karpathy-guidelines          | Shapes plan output (assumptions, surgical, criteria) | Inline the four karpathy principles (see below) |
 | 1     | security-best-practices (opt)| Review if fixes touch auth/secrets    | Skip if no security-sensitive code in scope        |
 | 2     | coding-agents-docs-guideline | Enforces doc style/structure          | Plain markdown edits, match existing doc style     |
-| 3     | graphify                     | Runs knowledge graph regen            | Skip phase 3 entirely                               |
+| 3     | graphify                     | Runs knowledge graph regen (structural layer) | Skip sub-step 3a entirely                           |
+| 3     | llm-wiki                     | Files durable insights as wiki pages (editorial layer) | Skip sub-step 3b entirely. See [references/knowledge-layer-workflow.md](references/knowledge-layer-workflow.md) |
 | 4     | yeet                         | Standardizes commit + PR flow         | Inline git/gh commands following yeet's rules      |
 | 5     | gh-address-comments          | Standardizes issue close/comment      | Inline `gh issue close` / `gh issue comment`       |
 
@@ -253,7 +262,10 @@ When the karpathy skill is unavailable, the plan-phase output for Phase 1 must s
 Apply these checks at the start of each plan phase. If a skip condition is true, jump directly to the next non-skippable phase.
 
 - **Phase 2 (docs)**: skip if `docs/` does not exist OR `ls docs/` returns empty.
-- **Phase 3 (graphify)**: skip if `graphify-out/` does not exist OR the `graphify` skill is not installed.
+- **Phase 3 (knowledge layer):**
+  - Sub-step 3a (graphify): skip if `graphify-out/` does not exist OR the `graphify` skill is not installed.
+  - Sub-step 3b (llm-wiki): skip if no wiki exists at `$WIKI_PATH` (default `~/wiki`) OR the `llm-wiki` skill is not installed. Also skip if Phase 1 produced no durable insights (see [references/knowledge-layer-workflow.md](references/knowledge-layer-workflow.md) for the checklist).
+  - If both sub-steps are skipped, skip Phase 3 entirely.
 - **Phase 4 (commit/PR)**: skip if not in a git repo (`git rev-parse --is-inside-work-tree` fails) OR no GitHub remote (`git remote get-url origin` fails). Report to user.
 - **Phase 5 (issue triage)**: skip if `gh issue list --state open --limit 1` returns empty. Also skip if `gh auth status` fails and the user declines to authenticate.
 
@@ -266,7 +278,10 @@ Before entering PLAN-1, the agent performs these one-time checks:
 1. **Working directory** -- confirm the project root. Use `pwd` and `git rev-parse --show-toplevel`. If the user provided a path, cd there.
 2. **Git status** -- `git status -sb`. Note any uncommitted changes (they will become part of the PR).
 3. **GitHub CLI** -- `gh --version && gh auth status`. If unauthenticated, ask the user to run `gh auth login` before phase 4/5.
-4. **Companion skills** -- quick discovery: which of the soft-dep skills are loadable? Cache the answer; this determines which phases will use fallbacks.
+4. **Companion skills** -- quick discovery: which of the soft-dep skills are loadable? For Phase 3 specifically, probe both layers:
+   - graphify: check for `graphify-out/` AND `graphify` skill loadable
+   - llm-wiki: check for `$WIKI_PATH/SCHEMA.md` (default `~/wiki/SCHEMA.md`) AND `llm-wiki` skill loadable
+   Cache all four booleans; this determines which Phase 3 sub-steps will run.
 5. **Test runner discovery** -- find the project's test command (look for `package.json` scripts, `Makefile`, `tests/run.sh`, `pytest.ini`, etc.). Cache for BUILD-1 verification.
 
 Report findings to the user as a one-block pre-flight summary, then enter PLAN-1.
@@ -279,4 +294,5 @@ For a complete worked example (5 plan/build pairs, 11 issues addressed, 8 closed
 
 - [references/plan-build-primitives.md](references/plan-build-primitives.md) -- CLI-level plan/build mechanics for delegated execution mode (Mode B), including advanced patterns (multi-round, parallel, plan-only, build-only)
 - [references/issue-resolution-workflow.md](references/issue-resolution-workflow.md) -- The 6-phase FSM in detail, per-phase prompt shapes, failure/loop patterns, and a full worked example
+- [references/knowledge-layer-workflow.md](references/knowledge-layer-workflow.md) -- Phase 3 in detail: graphify + llm-wiki division of labor, trigger conditions, handoff between structural and editorial layers
 - [references/opencode-cli-reference.md](references/opencode-cli-reference.md) -- Complete `opencode run` flag reference
