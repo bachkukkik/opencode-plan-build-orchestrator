@@ -8,9 +8,9 @@ keeps cost proportional to actual reasoning demand.
 
 | Tier     | Phases                 | Why                                                                  |
 |----------|------------------------|----------------------------------------------------------------------|
-| Strong   | PLAN-1, PLAN-5         | Requirements analysis and root-cause diagnosis. Getting these wrong wastes the whole pipeline. Triage is diagnosis, not bookkeeping. |
-| General  | BUILD-1/2/3, PLAN-2/3  | The plan already did the thinking; execution targets explicit, verifiable criteria. Gap matrices (PLAN-2/3) are derived from Phase-1 output. |
-| Weakest  | PLAN-4, BUILD-4/5      | Pure git/gh mechanics (commit breakdown, push, draft PR, issue close/comment) with single-command verification. |
+| Strong   | PLAN-1, PLAN-6         | Requirements analysis and root-cause diagnosis. Getting these wrong wastes the whole pipeline. Triage is diagnosis, not bookkeeping. |
+| General  | BUILD-2/3/4, PLAN-3/4  | The plan already did the thinking; execution targets explicit, verifiable criteria. Gap matrices (PLAN-3/4) are derived from Phase-1 output. |
+| Weakest  | PLAN-5, BUILD-5/6      | Pure git/gh mechanics (commit breakdown, push, draft PR, issue close/comment) with single-command verification. |
 
 ### Tier to model mapping
 
@@ -34,7 +34,7 @@ per-phase model switching -- the agent works within its single model.
 
 Guidance:
 - If you can pick only one model, pick **General** tier. It handles all phases
-  adequately; only PLAN-1/5 diagnosis benefits noticeably from Strong.
+  adequately; only PLAN-1/6 diagnosis benefits noticeably from Strong.
 - Strong-tier-only sessions work everywhere but cost more on build phases that
   don't need it.
 - Do not use Weakest-tier as the sole model: PLAN-1 output quality drops and
@@ -50,11 +50,11 @@ opencode run --agent plan --model anthropic/claude-sonnet-4 \
   "Investigate the auth module and design a migration plan." \
   --dir /path/to/project
 
-# BUILD-1: General (execution against approved plan)
+# BUILD-2: General (execution against approved plan)
 opencode run --agent build --model anthropic/claude-sonnet-4 \
   -s <session_id> "Implement the plan."
 
-# BUILD-4: Weakest (git mechanics)
+# BUILD-5: Weakest (git mechanics)
 opencode run --agent build --model anthropic/claude-haiku-3.5 \
   -s <session_id> "Commit changes, push branch, open draft PR."
 ```
@@ -74,13 +74,13 @@ delegate_task:
   model: "anthropic/claude-sonnet-4"
   toolsets: ["file", "terminal"]
 
-# Wave 2: General-tier build (BUILD-1/2/3)
+# Wave 2: General-tier build (BUILD-2/3/4)
 delegate_task:
   goal: "Implement the approved plan for files X, Y, Z..."
   model: "anthropic/claude-sonnet-4"
   toolsets: ["file", "terminal"]
 
-# Wave 3: Weakest-tier git mechanics (BUILD-4/5)
+# Wave 3: Weakest-tier git mechanics (BUILD-5/6)
 delegate_task:
   goal: "Commit all changes, push, open draft PR..."
   model: "anthropic/claude-haiku-3.5"
@@ -89,6 +89,33 @@ delegate_task:
 
 If `delegate_task` does not support a model override, all subagents inherit
 the orchestrator's model (same as Mode A guidance applies).
+
+### Mode D: Claude Code-delegated (pass --model per invocation)
+
+Use `--model` on each `claude -p` call. Prefer aliases -- exact ids drift.
+
+```bash
+# PLAN-1: Strong (diagnosis, read-only)
+cd /path/to/project
+SESSION=$(claude -p --permission-mode plan --model opus \
+  --output-format json "Produce the Phase-1 plan." | jq -r '.session_id')
+
+# BUILD-2: General (execution against approved plan)
+claude -p --resume "$SESSION" --permission-mode acceptEdits --model sonnet \
+  "Implement the plan."
+
+# BUILD-5: Weakest (git mechanics)
+claude -p --resume "$SESSION" --permission-mode acceptEdits --model haiku \
+  "Commit changes, push branch, open draft PR."
+```
+
+| Tier | `--model` alias |
+|------|-----------------|
+| Strong (PLAN-1, PLAN-6) | `opus` |
+| General (BUILD-2/3/4, PLAN-3/4) | `sonnet` |
+| Weakest (PLAN-5, BUILD-5/6) | `haiku` |
+
+Full flag reference: [claudecode-cli-reference.md](claudecode-cli-reference.md).
 
 ## Cost/Tier Tradeoff Guidance
 
@@ -108,4 +135,4 @@ the orchestrator's model (same as Mode A guidance applies).
 - Weakest only for pure git operations; avoid for any code generation
 
 **Rule of thumb:** A bad PLAN-1 from a weak model costs more in rework than
-saving a few cents on the diagnosis call. Never downgrade PLAN-1 or PLAN-5.
+saving a few cents on the diagnosis call. Never downgrade PLAN-1 or PLAN-6.

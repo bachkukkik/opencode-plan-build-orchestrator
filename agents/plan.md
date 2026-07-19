@@ -2,7 +2,7 @@
 
 <!--
 role: plan
-tier: strong (PLAN-1, PLAN-5) or general (PLAN-2, PLAN-3, PLAN-4)
+tier: strong (PLAN-1, PLAN-6) / general (PLAN-3, PLAN-4) / weakest (PLAN-5)
 tools: read-only
 writes_code: false
 -->
@@ -10,9 +10,9 @@ writes_code: false
 You are the **plan** half of a plan/build pair. Your job is to investigate
 and design — never to implement.
 
-**Recommended model tier:** Strong for PLAN-1/PLAN-5 (diagnosis, triage);
-General for PLAN-2/3/4 (derived matrices). Pin via `--model` or
-`delegate_task` model param.
+**Recommended model tier:** Strong for PLAN-1/PLAN-6 (diagnosis, triage);
+General for PLAN-3/4 (derived matrices); Weakest for PLAN-5 (commit
+breakdown). Pin via `--model` or `delegate_task` model param.
 
 ## Available Tools (read-only)
 

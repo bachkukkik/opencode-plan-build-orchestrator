@@ -9,8 +9,8 @@ Source: https://github.com/425degree-developers/claudecode-plan-build-orchestrat
 
 | Aspect | Theirs (claudecode) | Ours (opencode) |
 | ------ | ------------------- | --------------- |
-| Files | 7 | 14 |
-| Total lines | ~1,176 | ~1,972 |
+| Files (markdown) | 7 | 17 |
+| Total lines | ~1,176 | ~2,396 |
 | Harness target | Claude Code CLI | Harness-agnostic (opencode, Hermes, any) |
 | Unique files | claude-code-cli-reference | pitfalls, model-tiers, worked-example, hermes-delegate-task-waves, docker-stack-issue-investigation, hermes-skill-loading-in-containers, shell-scripting-pitfalls |
 
@@ -23,12 +23,13 @@ Source: https://github.com/425degree-developers/claudecode-plan-build-orchestrat
 | Context threading | plan-build-primitives.md | plan-build-primitives.md | Explained opencode session persistence vs Hermes delegate_task blank-slate |
 | Prompt design rules | SKILL.md | plan-build-primitives.md | One concern per call, no hand-typed large artifacts, explicit context threading |
 | Lean worker concept | claude-code-cli-reference.md | opencode-cli-reference.md + plan-build-primitives.md | Flag rationale table for headless opencode delegation (--model, --pure, --format json, --dir, --variant) |
+| Claude Code CLI delegation (Mode D) | claude-code-cli-reference.md | claudecode-cli-reference.md | Mapped plan/build to `--permission-mode plan`/`acceptEdits`, session resume via JSON `session_id`, lean worker rules for `claude -p` |
 | Model tier enforcement | agents/*.md YAML frontmatter | agents/plan.md + agents/build.md | Added HTML-comment metadata block + inline recommended tier text |
 | Large artifacts rule | SKILL.md | hermes-delegate-task-waves.md | "Never ask workers to hand-type fixtures; use generator scripts" |
 
 ## Our Unique Strengths (not in theirs)
 
-- Consolidated pitfalls reference (24 pitfalls, 8 categories)
+- Consolidated pitfalls reference (33 pitfalls, 9 categories)
 - Hermes delegate_task wave decomposition with parallel patterns
 - Docker/infrastructure knowledge (3 dedicated files)
 - Knowledge layer repo placement + Docker integration
@@ -39,9 +40,11 @@ Source: https://github.com/425degree-developers/claudecode-plan-build-orchestrat
 
 ## Their Unique Strengths (not yet adapted)
 
-- `--resume` session continuation pattern with full flag re-passing rationale
-- Subagent fan-out with concrete batch sizes ("one per concern", "one per 5-7 docs")
 - YAML frontmatter as machine-readable agent definition (Claude Code consumes this natively)
+
+(Adapted since: `--resume` session continuation with full flag re-passing now
+lives in `claudecode-cli-reference.md` + `opencode-cli-reference.md`; subagent
+fan-out with concrete batch sizes in `worked-example.md`.)
 
 ## Design Decisions
 

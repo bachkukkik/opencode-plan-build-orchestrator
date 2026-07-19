@@ -112,7 +112,7 @@ configuration -- default model, all plugins, interactive permissions. For delega
 | `--pure` | Skips loading external plugins. Reduces startup time, token overhead, and avoids plugin side-effects in headless workers. |
 | `--format json` | Required for machine-readable output. The default TUI output needs fragile parsing and may buffer until session ends. |
 | `--dir` | Always explicit. Avoids depending on the caller's CWD, which may differ between orchestrator and worker processes. |
-| `--variant minimal` | Reduces reasoning effort for mechanical phases (BUILD-4 commit/PR, BUILD-5 issue close). Saves cost and latency. |
+| `--variant minimal` | Reduces reasoning effort for mechanical phases (BUILD-5 commit/PR, BUILD-6 issue close). Saves cost and latency. |
 | `--dangerously-skip-permissions` | Headless runs cannot answer permission prompts. Without this, gated operations fail silently. Use only in trusted sandboxes. |
 
 Canonical lean worker invocation:

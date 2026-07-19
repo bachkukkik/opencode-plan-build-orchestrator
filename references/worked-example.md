@@ -1,7 +1,7 @@
 # Worked Example & Subagent Fan-Out Rules
 
-> Extracted from [issue-resolution-workflow.md](issue-resolution-workflow.md) (sections 5-6).
-> That document contains the full 6-phase FSM, per-phase prompt shapes, failure/loop patterns, and compression awareness.
+> Companion to [issue-resolution-workflow.md](issue-resolution-workflow.md), which
+> contains the full 6-phase FSM, per-phase prompt shapes, failure/loop patterns, and compression awareness.
 
 ---
 
@@ -21,18 +21,18 @@ Distilled from a real session that took a repo with 11 open GitHub issues from "
 | ----- | ---------- | ------------------------- | ------------------------------------------------------------------------------------------- |
 | PLAN-1 | ~4 min    | karpathy-guidelines       | 11-issue matrix with root cause + fix per issue. Assumptions: openssl in container, etc.    |
 | (gate) | ~30 s     | --                        | User: "yes, also plan e2e tests + real-world test"                                          |
-| BUILD-1| ~58 min   | security-best-practices   | 21 files edited, 4 test-loop iterations, 70/70 tests green. 4 compressions during this phase. |
-| PLAN-2 | ~33 s     | karpathy + docs guideline | 7-doc gap matrix, surgical edit per doc                                                     |
-| BUILD-2| ~2.5 min  | (same)                    | 7 docs surgically edited                                                                    |
-| PLAN-3 | ~12 s     | graphify, llm-wiki       | Knowledge layer plan: graphify regen scope + 2 wiki pages queued (auth decision, settlement glossary) |
-| BUILD-3| ~5 min    | (same)                    | graph.html/graph.json/GRAPH_REPORT.md regenerated; 2 wiki pages filed, 1 updated, index/log updated |
-| PLAN-4 | ~50 s     | yeet                      | 6-commit breakdown table. Two open questions (commit grouping, include graphify)            |
+| BUILD-2| ~58 min   | security-best-practices   | 21 files edited, 4 test-loop iterations, 70/70 tests green. 4 compressions during this phase. |
+| PLAN-3 | ~33 s     | karpathy + docs guideline | 7-doc gap matrix, surgical edit per doc                                                     |
+| BUILD-3| ~2.5 min  | (same)                    | 7 docs surgically edited                                                                    |
+| PLAN-4 | ~12 s     | graphify, llm-wiki       | Knowledge layer plan: graphify regen scope + 2 wiki pages queued (auth decision, settlement glossary) |
+| BUILD-4| ~5 min    | (same)                    | graph.html/graph.json/GRAPH_REPORT.md regenerated; 2 wiki pages filed, 1 updated, index/log updated |
+| PLAN-5 | ~50 s     | yeet                      | 6-commit breakdown table. Two open questions (commit grouping, include graphify)            |
 | (gate) | ~5 s      | --                        | User: "yes all"                                                                             |
-| BUILD-4| ~2 min    | (same)                    | Branch + 6 commits + push + `gh pr create --draft` -> PR #24                                |
+| BUILD-5| ~2 min    | (same)                    | Branch + 6 commits + push + `gh pr create --draft` -> PR #24                                |
 | (idle) | ~18 min   | --                        | Human reviewed the PR                                                                      |
-| PLAN-5 | ~7 s      | (none, uses gh)           | 11-issue triage table, recommended close 8 + comment 1 + leave 2 open                       |
+| PLAN-6 | ~7 s      | (none, uses gh)           | 11-issue triage table, recommended close 8 + comment 1 + leave 2 open                       |
 | (gate) | ~5 s      | --                        | User: "follow your recommendation"                                                          |
-| BUILD-5| ~47 s     | (none)                    | 8 issues closed with comments, 1 issue commented, 2 left open                               |
+| BUILD-6| ~47 s     | (none)                    | 8 issues closed with comments, 1 issue commented, 2 left open                               |
 
 **Total wall-clock:** ~100 min (including 18 min human review idle).
 **Total active agent time:** ~82 min.
@@ -70,10 +70,10 @@ Some plan phases benefit from parallel reads. Use the harness's subagent mechani
 | Phase   | Read-heavy subtasks                                  | Subagent pattern                                                       |
 | ------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
 | PLAN-1  | Explore repo structure, find affected files          | One `explore` subagent per concern (e.g. auth, networking, test infra) |
-| PLAN-2  | Read all docs in parallel                            | One `general` subagent per 5-7 docs; batch to avoid context overflow   |
-| PLAN-3  | Semantic extraction for graph nodes                  | One `general` subagent per 3-4 source files; merge results in main     |
-| PLAN-4  | Read staged diff, classify changes per commit        | Single subagent for diff classification                                 |
-| PLAN-5  | Read all open issues in parallel                     | One subagent fetches via `gh`, main agent classifies and triages       |
+| PLAN-3  | Read all docs in parallel                            | One `general` subagent per 5-7 docs; batch to avoid context overflow   |
+| PLAN-4  | Semantic extraction for graph nodes                  | One `general` subagent per 3-4 source files; merge results in main     |
+| PLAN-5  | Read staged diff, classify changes per commit        | Single subagent for diff classification                                 |
+| PLAN-6  | Read all open issues in parallel                     | One subagent fetches via `gh`, main agent classifies and triages       |
 
 ### 2.3 What NEVER to fan out
 

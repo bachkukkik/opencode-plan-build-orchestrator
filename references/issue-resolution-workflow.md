@@ -11,18 +11,22 @@ Deep dive on the lifecycle defined in [SKILL.md](../SKILL.md). Read this when yo
 
 ```
 START -> Pre-flight (pwd, git status, gh auth, skill + test-runner discovery)
-  -> PLAN-1 Problem + Fix (root-cause matrix, assumptions, criteria)
+  -> PLAN-1 Problem (root-cause matrix, assumptions, fix plan, criteria)
      -> HARD GATE (user: "yes" / "proceed" / "skip X")
-  -> BUILD-1 Fix + Verify (loop internally until verifications green)
-  -> PLAN-2 Docs Gap [SKIP if no docs/] -> SOFT GATE -> BUILD-2 Apply Docs
-  -> PLAN-3 Knowledge Layer [SKIP 3a if no graphify-out/ or skill; 3b if no wiki or skill]
-     -> BUILD-3 3a: graphify regen + 3b: llm-wiki ingest
-  -> PLAN-4 Commit Plan [SKIP if no git/GH remote] -> SOFT GATE
-     -> BUILD-4 Push + PR (branch, N commits, push, gh pr create --draft)
-  -> PLAN-5 Triage [SKIP if no open issues] -> SOFT GATE
-     -> BUILD-5 Close + Comment (gh issue close x N, comment x M)
+  -> BUILD-2 Fix + Verify (loop internally until verifications green)
+  -> PLAN-3 Docs Gap [SKIP if no docs/] -> SOFT GATE -> BUILD-3 Apply Docs
+  -> PLAN-4 Knowledge Layer [SKIP 4a if no graphify-out/ or skill; 4b if no wiki or skill]
+     -> BUILD-4 4a: graphify regen + 4b: llm-wiki ingest
+  -> PLAN-5 Commit Plan [SKIP if no git/GH remote] -> SOFT GATE
+     -> BUILD-5 Push + PR (branch, N commits, push, gh pr create --draft)
+  -> PLAN-6 Triage [SKIP if no open issues] -> SOFT GATE
+     -> BUILD-6 Close + Comment (gh issue close x N, comment x M)
   -> END
 ```
+
+Phases 1-2 split the diagnose->fix pair: PLAN-1 produces the plan, BUILD-2
+executes it (HARD gate between). There is no BUILD-1 or PLAN-2. Phases 3-6
+are each their own plan/build pair.
 
 ### Transitions and guards
 
@@ -30,22 +34,22 @@ START -> Pre-flight (pwd, git status, gh auth, skill + test-runner discovery)
 | ---- | -- | ----- | ------- |
 | START | Pre-flight | (always) | User invokes skill |
 | Pre-flight | PLAN-1 | Pre-flight summary reported | Auto |
-| PLAN-1 | BUILD-1 | User affirmative | HARD gate |
-| BUILD-1 | PLAN-2 | All Phase-1 criteria met OR fallback ack | Auto-chain |
-| PLAN-2 | BUILD-2 | No open question | Auto (SOFT gate) |
-| PLAN-2 | (skip) | `docs/` missing or empty | Skip-to-next |
-| BUILD-2 | PLAN-3 | Build summary emitted | Auto-chain |
-| PLAN-3 | BUILD-3 | (always when reached) | Auto |
-| PLAN-3 | (skip 3a) | No `graphify-out/` or no graphify skill | Skip sub-step |
-| PLAN-3 | (skip 3b) | No wiki or no llm-wiki skill or no durable insights | Skip sub-step |
-| PLAN-3 | (skip) | Both 3a and 3b skipped | Skip-to-next |
+| PLAN-1 | BUILD-2 | User affirmative | HARD gate |
+| BUILD-2 | PLAN-3 | All PLAN-1 criteria met OR fallback ack | Auto-chain |
+| PLAN-3 | BUILD-3 | No open question | Auto (SOFT gate) |
+| PLAN-3 | (skip) | `docs/` missing or empty | Skip-to-next |
 | BUILD-3 | PLAN-4 | Build summary emitted | Auto-chain |
-| PLAN-4 | BUILD-4 | No open question or user answered | Auto (SOFT gate) |
-| PLAN-4 | (skip) | Not in git repo or no GH remote | Skip-to-next |
+| PLAN-4 | BUILD-4 | (always when reached) | Auto |
+| PLAN-4 | (skip 4a) | No `graphify-out/` or no graphify skill | Skip sub-step |
+| PLAN-4 | (skip 4b) | No wiki or no llm-wiki skill or no durable insights | Skip sub-step |
+| PLAN-4 | (skip) | Both 4a and 4b skipped | Skip-to-next |
 | BUILD-4 | PLAN-5 | Build summary emitted | Auto-chain |
 | PLAN-5 | BUILD-5 | No open question or user answered | Auto (SOFT gate) |
-| PLAN-5 | (skip) | `gh issue list --state open` empty | Skip-to-END |
-| BUILD-5 | END | All planned closes/comments applied | Auto |
+| PLAN-5 | (skip) | Not in git repo or no GH remote | Skip-to-next |
+| BUILD-5 | PLAN-6 | Build summary emitted | Auto-chain |
+| PLAN-6 | BUILD-6 | No open question or user answered | Auto (SOFT gate) |
+| PLAN-6 | (skip) | `gh issue list --state open` empty | Skip-to-END |
+| BUILD-6 | END | All planned closes/comments applied | Auto |
 
 ### Invariants
 
@@ -163,11 +167,11 @@ Compression ideally happens between phases. The topic name should reflect the co
 | Compression topic | Phase concluded |
 | ----------------- | --------------- |
 | "Issues analysis and fix plan" | PLAN-1 |
-| "Implementation round 1" | BUILD-1 |
-| "Issue fixes and docs analysis" | BUILD-2 |
-| "Docs sync and graphify update" | BUILD-3 |
-| "Commit and PR" | BUILD-4 |
-| "Issue triage and close" | BUILD-5 |
+| "Implementation round 1" | BUILD-2 |
+| "Issue fixes and docs analysis" | BUILD-3 |
+| "Docs sync and graphify update" | BUILD-4 |
+| "Commit and PR" | BUILD-5 |
+| "Issue triage and close" | BUILD-6 |
 
 ### 4.2 Mid-phase compression
 

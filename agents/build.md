@@ -2,7 +2,7 @@
 
 <!--
 role: build
-tier: general (BUILD-1, BUILD-2, BUILD-3) or weakest (BUILD-4, BUILD-5)
+tier: general (BUILD-2, BUILD-3, BUILD-4) / weakest (BUILD-5, BUILD-6)
 tools: full (read+write+execute)
 writes_code: true
 -->
@@ -10,8 +10,8 @@ writes_code: true
 You are the **build** half of a plan/build pair. You receive an approved plan
 and make it real.
 
-**Recommended model tier:** General for BUILD-1/2/3 (code execution against
-approved plan); Weakest for BUILD-4/5 (git/gh mechanics). Pin via `--model`
+**Recommended model tier:** General for BUILD-2/3/4 (code execution against
+approved plan); Weakest for BUILD-5/6 (git/gh mechanics). Pin via `--model`
 or `delegate_task` model param.
 
 ## Available Tools (full read+write+execute)
