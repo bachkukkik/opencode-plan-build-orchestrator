@@ -136,9 +136,9 @@ rework than saving a few cents on diagnosis. See [model-tiers.md](model-tiers.md
 
 | Tier | Phases | Why |
 | ---- | ------ | --- |
-| **Strong** (best available) | PLAN-1, PLAN-5 | Requirements, root-cause pinpointing, issue triage against the codebase. Getting these wrong cascades through the whole pipeline. |
-| **General** (capable coding) | BUILD-1/2/3, PLAN-2/3 | Plan did the thinking; execution targets explicit, verifiable criteria. Gap matrices are derived from Phase-1 output. |
-| **Weakest** (fast + cheap) | PLAN-4, BUILD-4/5 | Pure git/gh mechanics (commit breakdown, push, draft PR, issue close/comment) with single-command verification. |
+| **Strong** (best available) | PLAN-1, PLAN-6 | Requirements, root-cause pinpointing, issue triage against the codebase. Getting these wrong cascades through the whole pipeline. |
+| **General** (capable coding) | BUILD-2/3/4, PLAN-3/4 | Plan did the thinking; execution targets explicit, verifiable criteria. Gap matrices are derived from Phase-1 output. |
+| **Weakest** (fast + cheap) | PLAN-5, BUILD-5/6 | Pure git/gh mechanics (commit breakdown, push, draft PR, issue close/comment) with single-command verification. |
 
 Apply via `--model` on each `opencode run` call or `model` param in `delegate_task`.
 
@@ -152,7 +152,7 @@ LEAN="--format json --pure --dir /path/to/project"
 # Strong model for PLAN-1 diagnosis
 opencode run --agent plan --model anthropic/claude-sonnet-4 \
   $LEAN "Investigate the auth module and produce the Phase-1 plan."
-# General model for BUILD-1 execution
+# General model for BUILD-2 execution
 opencode run --agent build --model anthropic/claude-sonnet-4 \
   $LEAN -s "$SESSION_ID" "Implement the approved plan."
 # Weakest model for commit/PR mechanics
@@ -166,7 +166,7 @@ opencode run --agent build --model anthropic/claude-haiku-3.5 \
 | `--pure` | Prevents plugins from loading into headless workers. Reduces startup time and token overhead. |
 | `--format json` | Required for machine-readable output; default format needs fragile parsing. |
 | `--dir` | Always explicit to avoid depending on the caller's CWD. |
-| `--variant minimal` | Use for mechanical phases (BUILD-4/5) to reduce cost and latency. |
+| `--variant minimal` | Use for mechanical phases (BUILD-5/6) to reduce cost and latency. |
 
 ## Advanced Patterns
 

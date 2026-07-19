@@ -1,14 +1,14 @@
 # Knowledge Layer Workflow: graphify + llm-wiki
 
-Phase 3 builds the project's **knowledge layer** — the persistent record of what
+Phase 4 builds the project's **knowledge layer** — the persistent record of what
 the codebase *is* (structure) and what we *learned* about it (synthesis).
 
 | Sub-step | Skill    | Question answered                          | Output                     | Regenerable? |
 | -------- | -------- | ------------------------------------------ | -------------------------- | ------------ |
-| 3a       | graphify | "What is structurally in this codebase?"   | `graphify-out/` graph+report | Yes (AST+LLM) |
-| 3b       | llm-wiki | "What have we learned that isn't in code?" | Pages in `$WIKI_PATH`       | No (editorial) |
+| 4a       | graphify | "What is structurally in this codebase?"   | `graphify-out/` graph+report | Yes (AST+LLM) |
+| 4b       | llm-wiki | "What have we learned that isn't in code?" | Pages in `$WIKI_PATH`       | No (editorial) |
 
-Both are **soft dependencies** — Phase 3 runs whichever sub-steps have their
+Both are **soft dependencies** — Phase 4 runs whichever sub-steps have their
 prerequisites met and skips the rest.
 
 > **Pitfalls** — common mistakes (e.g. using the wiki as a code map, putting the
@@ -129,18 +129,18 @@ read/write. Optional host sharing via `HERMES_WIKI_VOLUME` env var.
 | "`PaymentProcessor` vs `RefundHandler` — when to use each?" | Partial | Yes |
 | "What does 'settlement' mean in this codebase?" | No | Yes |
 
-## 5. Trigger Conditions (Phase 3)
+## 5. Trigger Conditions (Phase 4)
 
-### Sub-step 3a: graphify regen
+### Sub-step 4a: graphify regen
 **Run when ALL of:** `graphify-out/` exists (or user invoked graphify before),
-`graphify` skill is loadable, Phase 1 modified tracked files.
+`graphify` skill is loadable, Phase 2 modified tracked files.
 **Skip when:** no `graphify-out/` and no init request, or skill is missing.
 
-### Sub-step 3b: llm-wiki ingest
+### Sub-step 4b: llm-wiki ingest
 **Run when ALL of:** wiki exists at `$WIKI_PATH` (`SCHEMA.md` + `index.md`),
 `llm-wiki` skill is loadable, Phase 1 produced a **durable insight**.
 **Skip when:** no wiki (don't init mid-run without consent), skill missing,
-or Phase 1 was routine.
+or Phases 1-2 were routine.
 
 #### Durable insight checklist
 1. **Architectural decision with rejected alternative** — "chose X over Y because Z"
@@ -156,7 +156,7 @@ If none apply, skip. Routine fixes (typo, test flakiness, dep bump) are not dura
 graphify and llm-wiki feed each other.
 
 ### graphify seeds wiki topics
-After 3a, read `GRAPH_REPORT.md`. Three sections are candidates:
+After 4a, read `GRAPH_REPORT.md`. Three sections are candidates:
 1. **God Nodes** → `concepts/` page explaining *why* the node is central
 2. **Surprising Connections** → `comparisons/` page explaining the cross-community link
 3. **Low-cohesion communities** → `concepts/` page diagnosing the smell
@@ -170,14 +170,14 @@ This lets readers jump from the wiki's *why* to the graph's *what*.
 
 ## 7. Execution Sequence
 
-Phase 3 runs 3a and 3b **sequentially** (3b often reads 3a's output):
+Phase 4 runs 4a and 4b **sequentially** (4b often reads 4a's output):
 ```
-PLAN-3
+PLAN-4
   +-- Plan graph regen scope (which files changed? --update?)
   +-- Plan wiki ingest scope (durable insights from Phase 1?)
-BUILD-3
-  +-- 3a: graphify --update (or full /graphify if first run)
-  +-- 3b: llm-wiki ingest → read GRAPH_REPORT, file pages, update index/log
+BUILD-4
+  +-- 4a: graphify --update (or full /graphify if first run)
+  +-- 4b: llm-wiki ingest → read GRAPH_REPORT, file pages, update index/log
 ```
 
 ## 8. Companion Skill Discovery
@@ -187,7 +187,7 @@ During pre-flight checks, probe for both skills:
 graphify:   check for graphify-out/ AND graphify skill loadable
 llm-wiki:   check for $WIKI_PATH/SCHEMA.md AND llm-wiki skill loadable
 ```
-Cache the four booleans — they determine which Phase 3 sub-steps run.
+Cache the four booleans — they determine which Phase 4 sub-steps run.
 Report in pre-flight summary (e.g. `graphify: ready` or `graphify: skip (no graphify-out/)`).
 
 ## 9. Reference

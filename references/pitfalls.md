@@ -185,7 +185,7 @@ Each entry follows: **Title** -- Symptom -- Fix pattern -- Verification.
 
 ### K1. graphify --update on docs-only changes may skip semantic re-extraction
 
-- **Symptom:** After Phase 1 docs-only changes, `graphify --update` classifies changes as "code-only" and skips semantic re-extraction. Node count unchanged despite docs modifications.
+- **Symptom:** After Phases 1-2 produce docs-only changes, `graphify --update` classifies changes as "code-only" and skips semantic re-extraction. Node count unchanged despite docs modifications.
 - **Fix:** After `graphify --update`, compare node count against previous run. If unchanged despite docs changes, run full `/graphify .` to force re-extraction.
 - **Verify:** Node count reflects the docs modifications.
 
@@ -243,4 +243,4 @@ Each entry follows: **Title** -- Symptom -- Fix pattern -- Verification.
 
 ---
 
-*Total: 24 pitfalls across 8 categories. Source: SKILL.md Pitfalls section + references/knowledge-layer-workflow.md "What Not to Do" section.*
+*Total: 33 pitfalls across 9 categories. Consolidated from real plan-build-orchestrator sessions (shell, Docker, git/GitHub, subagents, patch tool, build/CI, configuration, knowledge layer, OpenCode CLI).*

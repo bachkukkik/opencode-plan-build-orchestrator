@@ -9,7 +9,7 @@ require the opencode CLI like Mode B.
 
 Use Mode C when:
 - The harness is Hermes Agent with `delegate_task` enabled
-- Multiple phases have independent file targets (e.g., Phase 2 docs fixes
+- Multiple phases have independent file targets (e.g., Phase 3 docs fixes
   across 6+ files that don't overlap)
 - The agent has already completed PLAN-1 and has a clear fix list
 - The wave can be decomposed into <= 3 tasks per wave (the delegate_task
@@ -116,7 +116,7 @@ for f in lib/*.sh entrypoint.sh; do bash -n "$f" || echo "FAIL: $f"; done
 If duplicates or missing functions are found, create a reconciliation task that adds only the missing pieces — don't re-run the whole wave.
 
 ### graphify --update on docs-only changes
-When Phase 1 had no code changes and only docs were modified, `graphify --update`
+When Phases 1-2 had no code changes and only docs were modified, `graphify --update`
 may classify the changes as "code-only" (because AST extraction finds the
 markdown files are not code) and skip semantic re-extraction. The result:
 the graph refreshes its structural layer but misses doc content changes.
