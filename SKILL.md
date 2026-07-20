@@ -3,8 +3,7 @@ name: opencode-plan-build-orchestrator
 description: >
   End-to-end 6-phase pipeline (problem -> fix+verify -> docs sync ->
   knowledge graph -> commit+PR -> issue triage) alternating plan and build
-  modes. Works harness-natively (Claude Code, Hermes, opencode TUI) or
-  delegates to opencode CLI / Claude Code CLI / Hermes delegate_task waves.
+  modes. Harness-native or delegates to opencode/Claude Code/Antigravity CLI or Hermes waves.
   Applies karpathy-guidelines discipline at every phase.
 license: MIT
 compatibility: |
@@ -17,10 +16,10 @@ compatibility: |
     - llm-wiki                  (phase 4b wiki ingest)
     - yeet                      (phase 5 commit + PR)
     - gh-address-comments       (phase 6 issue triage)
-  Optional CLI: opencode-ai >= 1.16 or Claude Code (`claude`) for delegated execution.
+  Optional CLI: opencode-ai >= 1.16, Claude Code (`claude`), or Antigravity (`agy`) for delegated execution.
 metadata:
   author: bachkukkik
-  version: "3.3.0"
+  version: "3.4.0"
   spec: https://agentskills.io/specification
   source: https://github.com/bachkukkik/opencode-plan-build-orchestrator
 agents:
@@ -96,7 +95,7 @@ auto-chain unconditionally.
 Tier-to-model mapping, per-mode application, and cost tradeoffs:
 [references/model-tiers.md](references/model-tiers.md).
 
-## Execution: Four Modes
+## Execution: Five Modes
 
 ### Mode A: Harness-native (default, recommended)
 
@@ -133,33 +132,31 @@ sibling of Mode B. No named agents; the plan/build split is via `--permission-mo
 Run build from the plan's cwd (`--resume` is cwd-scoped). `--bare` for CI. Flag
 reference + lean worker rules: [references/claudecode-cli-reference.md](references/claudecode-cli-reference.md).
 
+### Mode E: Antigravity CLI-delegated (optional)
+
+Harness shells out to the Antigravity CLI (`agy -p`) per phase. No named agents;
+plan/build split is via prompt scope (read-only instructions vs. edit instructions).
+
+- Plan: `agy -p "Investigate <X> and produce the Phase-1 plan. Read-only: do not edit files." --model '<strong-model>' --add-dir <workdir>`
+- Build: `agy -p "Implement the plan: <paste plan>" --model '<general-model>' --add-dir <workdir>`
+
+Plain-text output only (no JSON envelope). Bounded by `--print-timeout` (default 5m).
+No session threading -- paste plan text into build prompt. Reference:
+[references/antigravity-cli-reference.md](references/antigravity-cli-reference.md).
+
 ## Per-Phase Template
 
 ### Plan-phase output schema
 
-Each plan output MUST include:
-
-1. **Structured table or matrix** -- root causes x fixes, docs x gaps,
-   files x commits, issues x actions. Tables over prose.
-2. **Explicit assumptions** -- one-line bullets prefixed `Assumption:`.
-3. **Success criteria** -- checklist of verifiable outcomes (test counts,
-   file paths, exit codes, gh issue states), each checkable by one command.
-4. **Skill acknowledgements** -- if a companion skill was loaded, note how
-   its principles were applied.
-5. **Trailing question or auto-proceed** -- HARD gate: yes/no question.
-   SOFT gate with open question: explicit question. Otherwise: announce build.
+Each plan output MUST include: structured table/matrix (tables over prose),
+explicit `Assumption:` bullets, verifiable success criteria, skill acknowledgements
+if loaded, and a trailing question (HARD) or auto-proceed (SOFT/none).
 
 ### Build-phase behavior
 
-Each build phase MUST:
-
-1. Re-read the plan from conversation context.
-2. Materialize it as a todo list -- one item per action + final verification.
-3. Execute sequentially, updating todo statuses in real time.
-4. Loop on failure -- diagnose, apply targeted fix, retry. Do NOT escalate
-   back to plan for the same scope.
-5. Emit a summary block (what changed, what passed, new state) -- the handoff
-   signal to the next phase.
+Each build phase MUST: re-read the plan, materialize a todo list, execute
+sequentially updating statuses, loop on failure (no escalating to plan),
+and emit a summary block as the handoff signal.
 
 ## Failure Policy
 
@@ -235,6 +232,7 @@ Report findings as a one-block pre-flight summary, then enter PLAN-1.
 - [references/hermes-delegate-task-waves.md](references/hermes-delegate-task-waves.md) -- Mode C: parallel waves, context passing, decomposition
 - [references/plan-build-primitives.md](references/plan-build-primitives.md) -- Mode B: CLI plan/build mechanics, advanced patterns
 - [references/claudecode-cli-reference.md](references/claudecode-cli-reference.md) -- Mode D: Claude Code (`claude`) CLI delegation reference
+- [references/antigravity-cli-reference.md](references/antigravity-cli-reference.md) -- Mode E: Antigravity (`agy`) CLI delegation reference
 - [references/knowledge-layer-workflow.md](references/knowledge-layer-workflow.md) -- Phase 4: graphify + llm-wiki division of labor
 - [references/hermes-skill-loading-in-containers.md](references/hermes-skill-loading-in-containers.md) -- Skill discovery/loading in Docker
 - [references/docker-stack-issue-investigation.md](references/docker-stack-issue-investigation.md) -- Docker agent-stack investigation pattern
